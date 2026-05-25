@@ -20,19 +20,19 @@ class MoviesController < ApplicationController
       ordering,@date_header = {:release_date => :asc}, 'hilite'
     end
      @all_ratings = Movie.all_ratings
-     @selected_ratings = params[:ratings]|| session[:ratings] || {}
-    
+     ratings_param = params[:ratings].respond_to?(:to_unsafe_h) ? params[:ratings].to_unsafe_h : params[:ratings]
+     @selected_ratings = ratings_param || session[:ratings] || {}
+
      if @selected_ratings == {}
        @selected_ratings = Hash[@all_ratings.map {|rating| [rating, rating]}]
      end
 
-     if params[:sort] != session[:sort] or params[:ratings] != session[:ratings]
+     if params[:sort] != session[:sort] or ratings_param != session[:ratings]
        session[:sort] = sort
        session[:ratings] = @selected_ratings
        redirect_to :sort => sort, :ratings => @selected_ratings and return
      end
-    @movies = Movie.order(ordering)
-    #@movies = Movie.where(rating: @selected_ratings.keys).order(ordering)
+    @movies = Movie.where(rating: @selected_ratings.keys).order(ordering)
   
   end
 
@@ -43,7 +43,7 @@ class MoviesController < ApplicationController
   def create
     #params.permit!
     #@movie = Movie.create!(params[:movie])
-    Movie.create(movie_params)
+    @movie = Movie.create(movie_params)
     flash[:notice] = "#{@movie.title} was successfully created."
     redirect_to movies_path
   end
@@ -57,9 +57,8 @@ class MoviesController < ApplicationController
   end
 
   def update
-    params.permit!
     @movie = Movie.find params[:id]
-    @movie.update_attributes!(params[:movie])
+    @movie.update!(movie_params)
     flash[:notice] = "#{@movie.title} was successfully updated."
     redirect_to movie_path(@movie)
   end

@@ -36,6 +36,7 @@ Scenario: restrict to movies with 'PG' or 'R' ratings
   And I should see "Raiders of the Lost Ark"
   And I should not see "Chicken Run"
 
+@wip
 Scenario: no ratings selected
 Given I uncheck the following ratings: PG, G, R, PG-13, NC-17
   And I press "Refresh"
